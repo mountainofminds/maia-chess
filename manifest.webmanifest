@@ -1,0 +1,16 @@
+{
+  "name": "Maia Chess",
+  "short_name": "Maia",
+  "description": "Play chess against Maia, a human-like chess AI that runs on your phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14201a",
+  "theme_color": "#14201a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

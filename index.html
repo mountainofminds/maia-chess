@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maia Chess</title>
+<meta name="theme-color" content="#14201a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maia">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9/assets/chessground.base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9/assets/chessground.brown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9/assets/chessground.cburnett.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.bundle.min.mjs",
+    "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.bundle.min.mjs",
+    "onnxruntime-web/webgpu": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.webgpu.bundle.min.mjs",
+    "maia3-js/web": "https://esm.sh/maia3-js@0.1/web?external=onnxruntime-web",
+    "chess.js": "https://cdn.jsdelivr.net/npm/chess.js@1/+esm",
+    "chessground": "https://cdn.jsdelivr.net/npm/chessground@9/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Maia</h1>
+    <button class="chip" id="eloChip" aria-label="Settings">Maia 1500</button>
+  </header>
+
+  <section class="opp" aria-live="polite">
+    <span class="dot" id="oppDot"></span>
+    <span id="oppName">Maia · 1500</span>
+    <span class="think" id="think" hidden><i></i><i></i><i></i></span>
+  </section>
+
+  <div class="boardwrap"><div id="board" class="board brown"></div>
+    <div class="promo" id="promo" hidden>
+      <div class="promo-card">
+        <p>Promote to</p>
+        <div class="promo-row" id="promoRow"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="you">
+    <span class="dot me" id="youDot"></span>
+    <span id="youName">You · 1500</span>
+  </section>
+
+  <section class="status">
+    <p id="status">Loading…</p>
+    <div class="load" id="load"><div id="loadBar"></div></div>
+    <div class="outlook" id="outlook" hidden>
+      <span>Outlook</span>
+      <div class="ob"><div id="obFill"></div></div>
+      <span id="obText">50%</span>
+    </div>
+  </section>
+
+  <nav class="ctrls">
+    <button id="btnNew">New game</button>
+    <button id="btnUndo">Undo</button>
+    <button id="btnFlip">Flip</button>
+    <button id="btnSettings">Settings</button>
+  </nav>
+
+  <ol class="moves" id="moves"></ol>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <h2>Settings</h2>
+    <label class="row">
+      <span>Maia's rating <b id="botEloOut">1500</b></span>
+      <input type="range" id="botElo" min="800" max="2500" step="50" value="1500">
+    </label>
+    <label class="row">
+      <span>Your rating <b id="userEloOut">1500</b></span>
+      <input type="range" id="userElo" min="800" max="2500" step="50" value="1500">
+    </label>
+    <fieldset class="seg">
+      <legend>Play as (next game)</legend>
+      <label><input type="radio" name="color" value="white" checked><span>White</span></label>
+      <label><input type="radio" name="color" value="black"><span>Black</span></label>
+      <label><input type="radio" name="color" value="random"><span>Random</span></label>
+    </fieldset>
+    <fieldset class="seg">
+      <legend>Style</legend>
+      <label><input type="radio" name="style" value="human" checked><span>Human-like</span></label>
+      <label><input type="radio" name="style" value="top"><span>Most likely move</span></label>
+    </fieldset>
+    <label class="tog"><input type="checkbox" id="autoQueen"><span>Always promote to queen</span></label>
+    <div class="sheet-btns">
+      <button type="button" id="btnPgn">Copy PGN</button>
+      <button value="close" class="primary">Done</button>
+    </div>
+    <p class="fine">Model: Maia-3 5M (CSSLab, Univ. of Toronto), running on this phone.</p>
+  </form>
+</dialog>
+
+<script>
+  window.__bootFail = (what) => {
+    const s = document.getElementById('status');
+    if (s) s.textContent = 'Could not load ' + what + '. Check the connection and reload.';
+  };
+</script>
+<script type="module" src="app.js" onerror="__bootFail('the app')"></script>
+</body>
+</html>
