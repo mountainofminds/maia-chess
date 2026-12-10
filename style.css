@@ -4,6 +4,7 @@
   --accent: #e3b45a; --win: #f0d9b5; --loss: #4a6b5a;
   color-scheme: dark;
 }
+[hidden] { display: none !important; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
