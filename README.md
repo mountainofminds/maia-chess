@@ -21,7 +21,8 @@ Then open http://localhost:8000. Offline mode only works on localhost or HTTPS. 
 
 ## Features
 
-- Maia's rating (800–2500) and your own rating. Maia-3 adjusts its play to both.
+- Maia's rating (500–2500) and your own rating. Maia-3 adjusts its play to both. Below 1000, the bot plays as Maia 1000 with flatter move choice and occasional random moves. 500 is the weakest setting.
+- Tap any move in the move list to go back to the position right after it. The list scrolls on its own and the board stays in place.
 - Style: "Human-like" samples from Maia's move distribution (temperature 1, top-p 0.95). "Most likely move" always plays the move Maia rates highest.
 - Undo, flip board, promotion picker or auto-queen, Copy PGN.
 - An outlook bar showing your predicted score, based on how humans at these ratings play.

@@ -1,6 +1,6 @@
 // Offline support: app files are served from cache and refreshed in the background;
 // libraries from the CDNs are cached on first use. The model is cached by app.js itself.
-const SHELL = 'maia-shell-v1';
+const SHELL = 'maia-shell-v3';
 const CDN = 'maia-cdn-v1';
 const KEEP = [SHELL, CDN, 'maia-model-v1'];
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest',

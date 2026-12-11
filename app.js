@@ -9,6 +9,7 @@ const MODEL_SOURCES = [
   'https://huggingface.co/cemoss17/maia3-onnx/resolve/main/' + MODEL_FILE,
 ];
 const MODEL_CACHE = 'maia-model-v1';
+const MAIA_FLOOR = 1000;   // lowest rating passed to the model; below it the bot is weakened by hand
 const STORE = 'maia-chess-v1';
 const $ = (id) => document.getElementById(id);
 
@@ -79,12 +80,34 @@ function sync() {
 function renderMoves() {
   const h = chess.history();
   let html = '';
-  for (let i = 0; i < h.length; i += 2) {
-    html += `<li><span>${i / 2 + 1}.</span><b>${esc(h[i])}</b>${h[i + 1] ? `<b>${esc(h[i + 1])}</b>` : ''}</li>`;
-  }
+  const mv = (i) => (h[i] ? `<button type="button" class="mv${i === h.length - 1 ? ' cur' : ''}" data-ply="${i + 1}">${esc(h[i])}</button>` : '');
+  for (let i = 0; i < h.length; i += 2) html += `<li><span>${i / 2 + 1}.</span>${mv(i)}${mv(i + 1)}</li>`;
   const el = $('moves');
   el.innerHTML = html;
-  el.lastElementChild?.scrollIntoView({ block: 'nearest' });
+  // Scroll only the list itself, never the page.
+  if (h.length !== renderMoves.n) el.scrollTop = el.scrollHeight;
+  renderMoves.n = h.length;
+}
+
+// Tap a move: go back to the position right after it.
+$('moves').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ply]');
+  if (!b) return;
+  const ply = +b.dataset.ply;
+  if (ply >= moves.length) return;
+  goToPly(ply);
+});
+
+function goToPly(ply) {
+  gameId++;                       // cancels a move Maia may be computing
+  thinking = false;
+  const keep = moves.slice(0, ply);
+  chess.reset();
+  moves = [];
+  for (const u of keep) applyMove(uciToObj(u));
+  save();
+  sync();
+  if (sideToMove() !== color && !chess.isGameOver()) botMove();
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); }
 
@@ -230,12 +253,16 @@ async function botMove() {
     const engine = maia || (await ready);
     const fen = chess.fen();
     const prior = moves.slice();
+    // Below MAIA_FLOOR, Maia plays at the floor rating and is weakened:
+    // flatter move choice (higher temperature) plus occasional random moves.
+    const weak = Math.max(0, Math.min(1, (MAIA_FLOOR - settings.botElo) / (MAIA_FLOOR - 500)));
+    const human = settings.style === 'human' || weak > 0;
     const opts = {
       fen,
-      selfElo: settings.botElo,
-      oppoElo: settings.userElo,
-      temperature: settings.style === 'human' ? 1.0 : 0,
-      topP: settings.style === 'human' ? 0.95 : 1.0,
+      selfElo: Math.max(MAIA_FLOOR, settings.botElo),
+      oppoElo: Math.max(MAIA_FLOOR, settings.userElo),
+      temperature: human ? 1.0 + weak : 0,
+      topP: human && weak === 0 ? 0.95 : 1.0,
     };
     let res;
     const t0 = performance.now();
@@ -253,6 +280,10 @@ async function botMove() {
       uci = best || [...legal][0];
     }
     if (typeof res.winProbability === 'number') outlook = 1 - res.winProbability;
+    if (weak > 0 && Math.random() < 0.3 * weak) {
+      const all = [...legal];
+      uci = all[Math.floor(Math.random() * all.length)];
+    }
     applyMove(uciToObj(uci));
   } catch (e) {
     console.error(e);
